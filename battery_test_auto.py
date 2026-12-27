@@ -3,7 +3,6 @@ import logging
 import numpy as np
 import PowerDistributionHub
 import DrivetrainController
-import system as sys #i fucking hate this
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
@@ -14,14 +13,21 @@ class BatteryTestAuto:
         self.power_distro_hub = power_distro_hub
         self.drivetrain_controller = drivetrain_controller
         self.test_duration = 25
-        
-    def run_battery_test(self):
 
+    def run_battery_test(self, power_level, test_duration, test_type):
+        """
+        Run a battery test with specified parameters
+
+        Args:
+            power_level: Power level (0.0 to 1.0)
+            test_duration: Duration in seconds
+            test_type: Test type
+        """
         logger.info("Starting battery test routine...")
         
-        self.drivetrain_controller.set_power(0.5)
+        self.drivetrain_controller.set_power(power_level)
         
-        logger.info("Drivetrain set to 50% power")
+        logger.info(f"Drivetrain set to {power_level*100}% power")
         
         start_time = time.time()
         
@@ -29,7 +35,7 @@ class BatteryTestAuto:
         current_data = []
         timestamp_data = []
         
-        while time.time() - start_time < self.test_duration:
+        while time.time() - start_time < test_duration:
             voltage, current = self.power_distro_hub.read_battery_data()
             
             voltage_data.append(voltage)
@@ -54,7 +60,6 @@ class BatteryTestAuto:
         max_voltage = max(voltage_data)
         voltage_range = max_voltage - min_voltage
         
-
         if voltage_range > 0.5:
             logger.warning(f"Warning: Significant voltage difference detected! Min voltage: {min_voltage:.3f}V, Max voltage: {max_voltage:.3f}V, Range: {voltage_range:.3f}V")
             
@@ -63,7 +68,7 @@ class BatteryTestAuto:
             logger.info(f"All batteries are within acceptable voltage range. Min voltage: {min_voltage:.3f}V")
         
         return {
-            "test_duration": self.test_duration,
+            "test_duration": test_duration,
             "voltage_data": voltage_data,
             "current_data": current_data,
             "effective_resistance": effective_resistance,
@@ -77,19 +82,8 @@ class BatteryTestAuto:
 
 power_distro_hub = PowerDistributionHub()
 drivetrain_controller = DrivetrainController()
-test_results = BatteryTestAuto(power_distro_hub, drivetrain_controller).run_battery_test()
 
-print(f"Test duration: {test_results['test_duration']} seconds")
-print(f"Average voltage: {test_results['voltage_data']}")
-print(f"Average current: {test_results['current_data']}")
-print(f"Effective resistance: {test_results['effective_resistance']:.4f} ohms")
-print(f"Minimum voltage: {test_results['min_voltage']:.3f}V")
-print(f"Voltage range: {test_results['voltage_range']:.3f}V")
-
-power_distro_hub = PowerDistributionHub()
-drivetrain_controller = DrivetrainController()
-
-test_results = BatteryTestAuto(power_distro_hub, drivetrain_controller).run_battery_test()
+test_results = BatteryTestAuto(power_distro_hub, drivetrain_controller).run_battery_test(0.5, 25, "wheels-off")
 
 print(f"Test duration: {test_results['test_duration']} seconds")
 print(f"Average voltage: {test_results['voltage_data']}")
