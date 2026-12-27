@@ -15,14 +15,7 @@ class BatteryTestAuto:
         self.test_duration = 25
 
     def run_battery_test(self, power_level, test_duration, test_type):
-        """
-        Run a battery test with specified parameters
-
-        Args:
-            power_level: Power level (0.0 to 1.0)
-            test_duration: Duration in seconds
-            test_type: Test type
-        """
+        
         logger.info("Starting battery test routine...")
         
         self.drivetrain_controller.set_power(power_level)
